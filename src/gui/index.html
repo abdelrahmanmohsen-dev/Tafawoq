@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tafawoq (تفوّق) — AI Academic Performance Advisor</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg-main: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 10px;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font); background: var(--bg-main); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
+    header { background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 0.85rem 1.5rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
+    .brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 800; font-size: 1.2rem; }
+    .brand span.ar { color: var(--primary); }
+    .btn-new-chat { background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text-main); padding: 0.45rem 0.9rem; border-radius: 6px; font-weight: 600; cursor: pointer; transition: 0.2s; font-size: 0.85rem; }
+    .btn-new-chat:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+    main { max-width: 1200px; margin: 1.25rem auto; padding: 0 1rem; display: grid; grid-template-columns: 360px 1fr; gap: 1.25rem; flex: 1; width: 100%; }
+    @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; }
+    .card-title { font-weight: 700; font-size: 1rem; display: flex; align-items: center; gap: 0.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.65rem; }
+    .presets { display: flex; gap: 0.4rem; }
+    .btn-preset { flex: 1; padding: 0.35rem 0.5rem; font-size: 0.75rem; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-subtle); cursor: pointer; font-weight: 600; transition: 0.2s; }
+    .btn-preset.active, .btn-preset:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .form-group { display: flex; flex-direction: column; gap: 0.25rem; }
+    .form-label-row { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 600; }
+    .form-range { width: 100%; accent-color: var(--primary); cursor: pointer; }
+    .form-select { padding: 0.45rem; border: 1px solid var(--border); border-radius: 6px; background: #fff; font-size: 0.85rem; }
+    .btn-predict { background: var(--primary); color: #fff; border: none; padding: 0.65rem; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.9rem; transition: 0.2s; width: 100%; margin-top: 0.5rem; }
+    .btn-predict:hover { background: var(--primary-hover); }
+    .btn-predict:disabled { opacity: 0.6; cursor: not-allowed; }
+    .prediction-box { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; display: flex; align-items: center; gap: 1rem; }
+    .tier-badge { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; font-weight: 900; color: #fff; background: var(--primary); flex-shrink: 0; }
+    .tier-badge.tier-high { background: var(--success); }
+    .tier-badge.tier-middle { background: var(--primary); }
+    .tier-badge.tier-low { background: var(--danger); }
+    .pred-info h3 { font-size: 1.1rem; font-weight: 800; }
+    .pred-info p { font-size: 0.8rem; color: var(--text-muted); }
+    .prob-bars { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.5rem; }
+    .prob-row { display: flex; flex-direction: column; gap: 0.15rem; font-size: 0.75rem; }
+    .prob-track { height: 6px; background: var(--border); border-radius: 4px; overflow: hidden; }
+    .prob-fill { height: 100%; transition: width 0.4s ease; }
+    .chat-section { display: flex; flex-direction: column; flex: 1; height: 100%; }
+    .chat-history { flex: 1; min-height: 260px; max-height: 420px; overflow-y: auto; padding: 0.85rem; display: flex; flex-direction: column; gap: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-subtle); }
+    .chat-msg { padding: 0.85rem 1.1rem; border-radius: 8px; font-size: 0.86rem; line-height: 1.6; max-width: 92%; }
+    .chat-msg.ai { align-self: flex-start; background: var(--bg-card); border: 1px solid var(--border); box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
+    .chat-msg.user { align-self: flex-end; background: var(--primary); color: #fff; }
+    .chat-msg h2 { margin: 0.8rem 0 0.35rem 0; font-size: 1.15rem; color: var(--text-main); font-weight: 800; border-bottom: 1px solid var(--border); padding-bottom: 0.25rem; }
+    .chat-msg h3 { margin: 0.75rem 0 0.3rem 0; font-size: 1.05rem; color: var(--text-main); font-weight: 700; }
+    .chat-msg h4 { margin: 0.65rem 0 0.25rem 0; font-size: 0.95rem; color: var(--primary); font-weight: 700; }
+    .chat-msg h5 { margin: 0.5rem 0 0.2rem 0; font-size: 0.88rem; color: var(--text-main); font-weight: 600; }
+    .chat-msg p { margin: 0.35rem 0; }
+    .chat-msg ul.chat-list, .chat-msg ol.chat-list { margin: 0.4rem 0 0.5rem 1.35rem; padding: 0; }
+    .chat-msg li { margin-bottom: 0.25rem; line-height: 1.5; }
+    .chat-msg .chat-spacer { height: 0.5rem; }
+    .chat-msg .chat-table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.82rem; }
+    .chat-msg .chat-table th, .chat-msg .chat-table td { border: 1px solid var(--border); padding: 0.45rem 0.65rem; text-align: left; }
+    .chat-msg .chat-table th { background: var(--bg-subtle); font-weight: 700; color: var(--text-main); }
+    .chat-msg .chat-table tr:nth-child(even) { background: #fbfcfd; }
+    .chat-msg code { background: rgba(0, 0, 0, 0.06); padding: 0.15rem 0.35rem; border-radius: 4px; font-size: 0.82rem; font-family: monospace; }
+    .chat-msg pre { background: #1e293b; color: #f8fafc; padding: 0.75rem; border-radius: 6px; overflow-x: auto; margin: 0.5rem 0; font-size: 0.82rem; }
+    .chat-msg pre code { background: transparent; color: inherit; padding: 0; }
+    
+    /* Suggested Questions Container */
+    .suggested-section { display: flex; flex-direction: column; gap: 0.35rem; margin-top: 0.5rem; }
+    .suggested-label { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); display: flex; align-items: center; gap: 0.35rem; }
+    .suggested-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; max-height: 110px; overflow-y: auto; padding: 0.15rem 0; }
+    .btn-chip { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 0.3rem 0.65rem; font-size: 0.75rem; color: var(--text-main); cursor: pointer; font-family: inherit; transition: all 0.15s ease; line-height: 1.25; text-align: left; }
+    .btn-chip:hover { background: #eff6ff; border-color: var(--primary); color: var(--primary); box-shadow: 0 1px 3px rgba(37,99,235,0.12); }
+    .btn-chip:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .chat-form { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+    .chat-input { flex: 1; padding: 0.6rem 0.8rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.85rem; outline: none; }
+    .chat-input:focus { border-color: var(--primary); }
+    .btn-send { background: var(--primary); color: #fff; border: none; padding: 0.6rem 1.1rem; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    .btn-send:disabled { opacity: 0.6; cursor: not-allowed; }
+    footer { text-align: center; padding: 1rem; font-size: 0.75rem; color: var(--text-muted); border-top: 1px solid var(--border); background: var(--bg-card); margin-top: auto; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <span>🎓</span>
+      <span>Tafawoq</span>
+      <span class="ar">(تفوّق)</span>
+    </div>
+    <button class="btn-new-chat" id="btnNewChat">🔄 New Conversation</button>
+  </header>
+
+  <main>
+    <!-- Left: Student Profile -->
+    <section class="card">
+      <div class="card-title">📋 Student Engagement Profile</div>
+      
+      <div class="presets">
+        <button class="btn-preset active" data-preset="high" id="preHigh">🌟 High</button>
+        <button class="btn-preset" data-preset="middle" id="preMiddle">⚖️ Middle</button>
+        <button class="btn-preset" data-preset="low" id="preLow">⚠️ Low</button>
+      </div>
+
+      <form id="studentForm">
+        <div class="form-group">
+          <div class="form-label-row">
+            <span>Participation (Raised Hands)</span>
+            <span id="v_raisedhands">85</span>
+          </div>
+          <input type="range" class="form-range" id="raisedhands" min="0" max="100" value="85">
+        </div>
+
+        <div class="form-group">
+          <div class="form-label-row">
+            <span>LMS Resources Visited</span>
+            <span id="v_VisITedResources">90</span>
+          </div>
+          <input type="range" class="form-range" id="VisITedResources" min="0" max="100" value="90">
+        </div>
+
+        <div class="form-group">
+          <div class="form-label-row">
+            <span>Announcements Viewed</span>
+            <span id="v_AnnouncementsView">75</span>
+          </div>
+          <input type="range" class="form-range" id="AnnouncementsView" min="0" max="100" value="75">
+        </div>
+
+        <div class="form-group">
+          <div class="form-label-row">
+            <span>Discussion Posts</span>
+            <span id="v_Discussion">80</span>
+          </div>
+          <input type="range" class="form-range" id="Discussion" min="0" max="100" value="80">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label-row">Absence Days</label>
+          <select class="form-select" id="StudentAbsenceDays">
+            <option value="Under-7" selected>Under-7 (Regular Attendance)</option>
+            <option value="Above-7">Above-7 (High Absence)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label-row">Parent Survey</label>
+          <select class="form-select" id="ParentAnsweringSurvey">
+            <option value="Yes" selected>Yes (Completed)</option>
+            <option value="No">No (Not completed)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label-row">School Satisfaction</label>
+          <select class="form-select" id="ParentschoolSatisfaction">
+            <option value="Good" selected>Good</option>
+            <option value="Bad">Bad</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label-row">Guardian Relation</label>
+          <select class="form-select" id="Relation">
+            <option value="Mum" selected>Mum</option>
+            <option value="Father">Father</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn-predict" id="btnPredict">🚀 Run ML Prediction</button>
+      </form>
+    </section>
+
+    <!-- Right: Prediction Diagnostic & Conversational Chat -->
+    <section class="card chat-section">
+      <div class="card-title">🎯 Model Prediction &amp; AI Advisor</div>
+
+      <!-- Prediction Result Banner -->
+      <div class="prediction-box" id="predBox">
+        <div class="tier-badge tier-high" id="badgeTier">H</div>
+        <div class="pred-info" style="flex:1;">
+          <h3 id="predTitle">High Academic Excellence</h3>
+          <p id="predSubtitle">Confidence: <strong id="predConf">82.2%</strong> &bull; Model: RandomForestClassifier</p>
+          <div class="prob-bars">
+            <div class="prob-row">
+              <div style="display:flex; justify-content:space-between;"><span>High Tier</span><span id="pH">82.2%</span></div>
+              <div class="prob-track"><div class="prob-fill" id="fH" style="width:82.2%; background:var(--success);"></div></div>
+            </div>
+            <div class="prob-row">
+              <div style="display:flex; justify-content:space-between;"><span>Middle Tier</span><span id="pM">17.6%</span></div>
+              <div class="prob-track"><div class="prob-fill" id="fM" style="width:17.6%; background:var(--primary);"></div></div>
+            </div>
+            <div class="prob-row">
+              <div style="display:flex; justify-content:space-between;"><span>Low Tier</span><span id="pL">0.2%</span></div>
+              <div class="prob-track"><div class="prob-fill" id="fL" style="width:0.2%; background:var(--danger);"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat History -->
+      <div class="chat-history" id="chatHistory">
+        <div class="chat-msg ai">
+          Hello! I'm <strong>Tafawoq</strong>, your AI Academic Advisor. Click <strong>Run ML Prediction</strong> to evaluate your profile, or ask any question or select from the suggested questions below!
+        </div>
+      </div>
+
+      <!-- Suggested Questions -->
+      <div class="suggested-section" id="suggestedSection">
+        <div class="suggested-label">💡 Suggested Questions (click to ask):</div>
+        <div class="suggested-chips" id="suggestedChips">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Chat Input -->
+      <form class="chat-form" id="chatForm">
+        <input type="text" class="chat-input" id="chatInput" placeholder="Ask a question (e.g. 'Why did I get this prediction?' or 'How can I improve?')..." required>
+        <button type="submit" class="btn-send" id="btnSend">Send</button>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    Tafawoq (تفوّق) AI Academic Performance &bull; Minimal LangGraph &amp; LangChain Tool Submission
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const presets = {
+        high: { raisedhands: 85, VisITedResources: 90, AnnouncementsView: 75, Discussion: 80, StudentAbsenceDays: "Under-7", ParentAnsweringSurvey: "Yes", ParentschoolSatisfaction: "Good", Relation: "Mum" },
+        middle: { raisedhands: 45, VisITedResources: 50, AnnouncementsView: 35, Discussion: 40, StudentAbsenceDays: "Under-7", ParentAnsweringSurvey: "Yes", ParentschoolSatisfaction: "Bad", Relation: "Father" },
+        low: { raisedhands: 10, VisITedResources: 15, AnnouncementsView: 5, Discussion: 12, StudentAbsenceDays: "Above-7", ParentAnsweringSurvey: "No", ParentschoolSatisfaction: "Bad", Relation: "Father" }
+      };
+
+      const defaultQuestions = [
+        "Why did I receive this performance prediction?",
+        "What are my strongest academic indicators?",
+        "What are my weakest academic indicators?",
+        "How can I improve my academic performance?",
+        "How does my attendance affect my performance?",
+        "How can I participate more effectively in class?",
+        "Which areas should I focus on first?",
+        "Can you create a study improvement plan for me?",
+        "What should I do to improve my next prediction?",
+        "Explain my prediction in simpler terms."
+      ];
+
+      let currentPred = null;
+      let currentAdvice = "";
+      let isAsking = false;
+      const chatHistoryLog = [];
+
+      // Sliders synchronization
+      ["raisedhands", "VisITedResources", "AnnouncementsView", "Discussion"].forEach(id => {
+        const slider = document.getElementById(id);
+        const val = document.getElementById("v_" + id);
+        slider.addEventListener("input", () => { val.textContent = slider.value; });
+      });
+
+      // Presets
+      document.querySelectorAll(".btn-preset").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".btn-preset").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          const p = presets[btn.dataset.preset];
+          if (!p) return;
+          for (const [k, v] of Object.entries(p)) {
+            const el = document.getElementById(k);
+            if (el) el.value = v;
+            const valEl = document.getElementById("v_" + k);
+            if (valEl) valEl.textContent = v;
+          }
+        });
+      });
+
+      function getFormData() {
+        return {
+          raisedhands: parseInt(document.getElementById("raisedhands").value, 10),
+          VisITedResources: parseInt(document.getElementById("VisITedResources").value, 10),
+          AnnouncementsView: parseInt(document.getElementById("AnnouncementsView").value, 10),
+          Discussion: parseInt(document.getElementById("Discussion").value, 10),
+          StudentAbsenceDays: document.getElementById("StudentAbsenceDays").value,
+          ParentAnsweringSurvey: document.getElementById("ParentAnsweringSurvey").value,
+          ParentschoolSatisfaction: document.getElementById("ParentschoolSatisfaction").value,
+          Relation: document.getElementById("Relation").value,
+        };
+      }
+
+      function extractCleanText(raw) {
+        if (!raw) return "";
+        if (typeof raw === "string") {
+          const trimmed = raw.trim();
+          // Check if it's a stringified Python repr of a list or dict
+          if ((trimmed.startsWith("[{") && trimmed.endsWith("}]")) || (trimmed.startsWith("{") && trimmed.endsWith("}"))) {
+            try {
+              const parsed = JSON.parse(trimmed);
+              return extractCleanText(parsed);
+            } catch (_) {
+              try {
+                const jsonLike = trimmed
+                  .replace(/None/g, "null")
+                  .replace(/True/g, "true")
+                  .replace(/False/g, "false")
+                  .replace(/'/g, '"');
+                const parsed = JSON.parse(jsonLike);
+                return extractCleanText(parsed);
+              } catch (__) {
+                const match = trimmed.match(/['"]text['"]\s*:\s*['"]([\s\S]*?)['"]\s*,\s*['"]extras['"]/);
+                if (match && match[1]) {
+                  return match[1].replace(/\\n/g, "\n").replace(/\\'/g, "'").replace(/\\"/g, '"');
+                }
+              }
+            }
+          }
+          return raw;
+        }
+
+        if (Array.isArray(raw)) {
+          return raw
+            .map(item => {
+              if (typeof item === "string") return item;
+              if (item && typeof item === "object") {
+                return item.text || item.content || "";
+              }
+              return "";
+            })
+            .filter(Boolean)
+            .join("\n");
+        }
+
+        if (typeof raw === "object") {
+          return raw.text || raw.content || JSON.stringify(raw);
+        }
+
+        return String(raw);
+      }
+
+      function formatInline(str) {
+        if (!str) return "";
+        return str
+          .replace(/`([^`]+)`/g, "<code>$1</code>")
+          .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+          .replace(/\*([^*]+)\*/g, "<em>$1</em>");
+      }
+
+      function formatMarkdown(rawText) {
+        let text = extractCleanText(rawText);
+        if (!text) return "";
+
+        text = text.replace(/\r\n/g, "\n");
+
+        // Code blocks: ```...```
+        const codeBlocks = [];
+        text = text.replace(/```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+          const placeholder = `__CODE_BLOCK_${codeBlocks.length}__`;
+          const escaped = code
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+          codeBlocks.push(`<pre><code>${escaped.trim()}</code></pre>`);
+          return placeholder;
+        });
+
+        const lines = text.split("\n");
+        const out = [];
+        let inList = null; // 'ul' or 'ol'
+        let inTable = false;
+        let tableHeader = [];
+        let tableRows = [];
+
+        function closeList() {
+          if (inList) {
+            out.push(inList === "ul" ? "</ul>" : "</ol>");
+            inList = null;
+          }
+        }
+
+        function closeTable() {
+          if (inTable) {
+            let html = '<table class="chat-table"><thead><tr>';
+            tableHeader.forEach(h => { html += `<th>${formatInline(h)}</th>`; });
+            html += '</tr></thead><tbody>';
+            tableRows.forEach(r => {
+              html += '<tr>';
+              r.forEach(c => { html += `<td>${formatInline(c)}</td>`; });
+              html += '</tr>';
+            });
+            html += '</tbody></table>';
+            out.push(html);
+            inTable = false;
+            tableHeader = [];
+            tableRows = [];
+          }
+        }
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          const trimmed = line.trim();
+
+          // Markdown Table Row
+          if (trimmed.startsWith("|") && trimmed.endsWith("|") && trimmed.length > 2) {
+            closeList();
+            const cells = trimmed.slice(1, -1).split("|").map(c => c.trim());
+            const isSeparator = cells.every(c => /^:?-+:?$/.test(c));
+            if (isSeparator) {
+              continue;
+            }
+            if (!inTable) {
+              inTable = true;
+              tableHeader = cells;
+            } else {
+              tableRows.push(cells);
+            }
+            continue;
+          } else {
+            closeTable();
+          }
+
+          // Unordered list item (- or *)
+          const ulMatch = line.match(/^\s*[-*]\s+(.*)$/);
+          if (ulMatch) {
+            if (inList === "ol") closeList();
+            if (!inList) {
+              out.push('<ul class="chat-list">');
+              inList = "ul";
+            }
+            out.push(`<li>${formatInline(ulMatch[1])}</li>`);
+            continue;
+          }
+
+          // Ordered list item (1. or 2.)
+          const olMatch = line.match(/^\s*(\d+)\.\s+(.*)$/);
+          if (olMatch) {
+            if (inList === "ul") closeList();
+            if (!inList) {
+              out.push('<ol class="chat-list">');
+              inList = "ol";
+            }
+            out.push(`<li>${formatInline(olMatch[2])}</li>`);
+            continue;
+          }
+
+          closeList();
+
+          if (!trimmed) {
+            out.push('<div class="chat-spacer"></div>');
+            continue;
+          }
+
+          // Headings
+          if (trimmed.startsWith("#### ")) {
+            out.push(`<h5>${formatInline(trimmed.slice(5))}</h5>`);
+          } else if (trimmed.startsWith("### ")) {
+            out.push(`<h4>${formatInline(trimmed.slice(4))}</h4>`);
+          } else if (trimmed.startsWith("## ")) {
+            out.push(`<h3>${formatInline(trimmed.slice(3))}</h3>`);
+          } else if (trimmed.startsWith("# ")) {
+            out.push(`<h2>${formatInline(trimmed.slice(2))}</h2>`);
+          } else {
+            out.push(`<p>${formatInline(trimmed)}</p>`);
+          }
+        }
+
+        closeList();
+        closeTable();
+
+        let finalHtml = out.join("");
+        codeBlocks.forEach((cb, idx) => {
+          finalHtml = finalHtml.replace(`__CODE_BLOCK_${idx}__`, cb);
+        });
+
+        return finalHtml;
+      }
+
+      function appendMsg(role, text) {
+        const div = document.createElement("div");
+        div.className = "chat-msg " + role;
+        div.innerHTML = formatMarkdown(text);
+        const box = document.getElementById("chatHistory");
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function setChatLoading(loading) {
+        isAsking = loading;
+        document.getElementById("btnSend").disabled = loading;
+        document.getElementById("chatInput").disabled = loading;
+        document.querySelectorAll(".btn-chip").forEach(c => c.disabled = loading);
+      }
+
+      // Initialize Suggested Questions Chips
+      async function loadSuggestedQuestions() {
+        let questions = defaultQuestions;
+        try {
+          const res = await fetch("/api/suggested-questions");
+          if (res.ok) {
+            const data = await res.json();
+            if (data.questions && data.questions.length) {
+              questions = data.questions;
+            }
+          }
+        } catch (_) {}
+
+        const container = document.getElementById("suggestedChips");
+        container.innerHTML = "";
+        questions.forEach(q => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn-chip";
+          btn.textContent = q;
+          btn.addEventListener("click", () => {
+            askAdvisor(q);
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      loadSuggestedQuestions();
+
+      // Form submission: Run LangGraph Workflow (ML Prediction + Detailed Gemini Analysis)
+      document.getElementById("studentForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("btnPredict");
+        btn.disabled = true;
+        btn.textContent = "Running Workflow...";
+
+        try {
+          const res = await fetch("/api/workflow/run", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(getFormData())
+          });
+          const data = await res.json();
+          if (data.success && data.prediction) {
+            currentPred = data.prediction;
+            currentAdvice = data.advice || "";
+            renderPrediction(data.prediction);
+            appendMsg("ai", `I have completed the diagnostic evaluation using our trained ML model!\n\n**ML Diagnostic Result:** **${data.prediction.predicted_label} Academic Tier** (${(data.prediction.confidence * 100).toFixed(1)}% confidence).\n\n${currentAdvice}`);
+            chatHistoryLog.push({ role: "ai", content: currentAdvice });
+          } else if (!data.success) {
+            appendMsg("ai", `⚠️ **Agent Error:** ${data.error || "Unable to execute evaluation."}`);
+          }
+        } catch (err) {
+          appendMsg("ai", "Error running prediction: " + err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "🚀 Run ML Prediction";
+        }
+      });
+
+      function renderPrediction(p) {
+        const badge = document.getElementById("badgeTier");
+        const cls = p.predicted_class || "M";
+        const lbl = p.predicted_label || "Middle";
+        badge.textContent = cls;
+        badge.className = "tier-badge tier-" + lbl.toLowerCase();
+        document.getElementById("predTitle").textContent = lbl + " Performance Tier";
+        document.getElementById("predConf").textContent = ((p.confidence || 0) * 100).toFixed(1) + "%";
+
+        const probs = p.probabilities || {};
+        const h = ((probs.H || 0) * 100).toFixed(1);
+        const m = ((probs.M || 0) * 100).toFixed(1);
+        const l = ((probs.L || 0) * 100).toFixed(1);
+
+        document.getElementById("pH").textContent = h + "%";
+        document.getElementById("pM").textContent = m + "%";
+        document.getElementById("pL").textContent = l + "%";
+        document.getElementById("fH").style.width = h + "%";
+        document.getElementById("fM").style.width = m + "%";
+        document.getElementById("fL").style.width = l + "%";
+      }
+
+      // Centralized question answering (Chatbot follow-up, NO new ML prediction)
+      async function askAdvisor(questionText) {
+        const q = (questionText || "").trim();
+        if (!q || isAsking) return;
+
+        appendMsg("user", q);
+        chatHistoryLog.push({ role: "user", content: q });
+        setChatLoading(true);
+
+        try {
+          const res = await fetch("/api/advisor/followup", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              student_data: getFormData(),
+              predicted_label: currentPred ? currentPred.predicted_label : "High",
+              confidence: currentPred ? currentPred.confidence : 0.82,
+              previous_advice: currentAdvice,
+              question: q,
+              history: chatHistoryLog
+            })
+          });
+          const data = await res.json();
+          if (data.success && data.prediction) {
+            currentPred = data.prediction;
+            renderPrediction(data.prediction);
+          }
+          if (data.success) {
+            const ans = data.answer || "I received your question.";
+            appendMsg("ai", ans);
+            chatHistoryLog.push({ role: "ai", content: ans });
+          } else {
+            appendMsg("ai", `⚠️ **Agent Error:** ${data.error || "Unable to reach Gemini Agent."}`);
+          }
+        } catch (err) {
+          appendMsg("ai", "Unable to reach advisor: " + err.message);
+        } finally {
+          setChatLoading(false);
+          document.getElementById("chatInput").focus();
+        }
+      }
+
+      // Chat Form submission
+      document.getElementById("chatForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const inp = document.getElementById("chatInput");
+        const q = inp.value.trim();
+        if (!q) return;
+        inp.value = "";
+        askAdvisor(q);
+      });
+
+      // New Conversation
+      document.getElementById("btnNewChat").addEventListener("click", () => {
+        chatHistoryLog.length = 0;
+        document.getElementById("chatHistory").innerHTML = `
+          <div class="chat-msg ai">
+            New conversation started! Hello! I'm <strong>Tafawoq</strong>, your AI Academic Advisor. Click <strong>Run ML Prediction</strong> to evaluate your profile, or ask any question or select from the suggested questions below!
+          </div>
+        `;
+      });
+    });
+  </script>
+</body>
+</html>

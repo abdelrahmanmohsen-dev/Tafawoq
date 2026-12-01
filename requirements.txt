@@ -1,0 +1,14 @@
+# Minimal dependencies for Tafawoq LangChain + LangGraph Academic Submission
+scikit-learn>=1.4.0
+pandas>=2.0.0
+numpy>=1.24.0
+joblib>=1.3.0
+langchain>=0.2.0
+langchain-core>=0.2.0
+langgraph>=0.1.0
+langchain-google-genai>=1.0.0
+python-dotenv>=1.0.0
+pytest>=8.0.0
+fastapi>=0.110.0
+uvicorn>=0.28.0
+pydantic>=2.0.0
