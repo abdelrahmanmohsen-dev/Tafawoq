@@ -25,11 +25,36 @@
     header { background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 0.85rem 1.5rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
     .brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 800; font-size: 1.2rem; }
     .brand span.ar { color: var(--primary); }
+    .header-actions { display: flex; align-items: center; gap: 0.5rem; }
     .btn-new-chat { background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text-main); padding: 0.45rem 0.9rem; border-radius: 6px; font-weight: 600; cursor: pointer; transition: 0.2s; font-size: 0.85rem; }
-    .btn-new-chat:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
-    main { max-width: 1200px; margin: 1.25rem auto; padding: 0 1rem; display: grid; grid-template-columns: 360px 1fr; gap: 1.25rem; flex: 1; width: 100%; }
-    @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+    .btn-new-chat:hover, .btn-new-chat.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    main { max-width: 1440px; margin: 1.25rem auto; padding: 0 1rem; display: grid; grid-template-columns: 260px 340px 1fr; gap: 1.25rem; flex: 1; width: 100%; align-items: start; }
+    main.history-collapsed { grid-template-columns: 360px 1fr; }
+    main.history-collapsed .history-sidebar { display: none; }
+    @media (max-width: 1024px) {
+      main, main.history-collapsed { grid-template-columns: 1fr; }
+    }
     .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; }
+    .history-sidebar { padding: 1rem; gap: 0.75rem; max-height: calc(100vh - 120px); position: sticky; top: 72px; }
+    @media (max-width: 1024px) { .history-sidebar { position: static; max-height: 320px; } }
+    .history-header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.6rem; }
+    .history-header-title { font-weight: 700; font-size: 0.95rem; display: flex; align-items: center; gap: 0.4rem; }
+    .btn-sidebar-new { background: var(--primary); color: #fff; border: none; padding: 0.3rem 0.6rem; border-radius: 6px; font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: 0.2s; white-space: nowrap; }
+    .btn-sidebar-new:hover { background: var(--primary-hover); }
+    .history-list { display: flex; flex-direction: column; gap: 0.45rem; overflow-y: auto; max-height: calc(100vh - 210px); padding-right: 0.15rem; }
+    .history-empty { font-size: 0.8rem; color: var(--text-muted); text-align: center; padding: 1.5rem 0.5rem; }
+    .history-item { display: flex; flex-direction: column; gap: 0.3rem; padding: 0.6rem 0.7rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-subtle); cursor: pointer; transition: all 0.15s ease; position: relative; }
+    .history-item:hover { border-color: var(--primary); background: #eff6ff; }
+    .history-item.active { border-color: var(--primary); background: #dbeafe; box-shadow: 0 0 0 1px rgba(37,99,235,0.2); }
+    .history-item-top { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; }
+    .history-item-title { font-size: 0.82rem; font-weight: 600; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+    .history-delete-btn { background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.8rem; padding: 0.1rem 0.3rem; border-radius: 4px; line-height: 1; flex-shrink: 0; }
+    .history-delete-btn:hover { background: #fee2e2; color: var(--danger); }
+    .history-item-meta { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; font-size: 0.72rem; color: var(--text-muted); }
+    .tier-pill { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 18px; padding: 0 0.35rem; border-radius: 999px; font-size: 0.68rem; font-weight: 800; color: #fff; flex-shrink: 0; }
+    .tier-pill.tier-h { background: var(--success); }
+    .tier-pill.tier-m { background: var(--primary); }
+    .tier-pill.tier-l { background: var(--danger); }
     .card-title { font-weight: 700; font-size: 1rem; display: flex; align-items: center; gap: 0.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.65rem; }
     .presets { display: flex; gap: 0.4rem; }
     .btn-preset { flex: 1; padding: 0.35rem 0.5rem; font-size: 0.75rem; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-subtle); cursor: pointer; font-weight: 600; transition: 0.2s; }
@@ -57,6 +82,7 @@
     .chat-msg { padding: 0.85rem 1.1rem; border-radius: 8px; font-size: 0.86rem; line-height: 1.6; max-width: 92%; }
     .chat-msg.ai { align-self: flex-start; background: var(--bg-card); border: 1px solid var(--border); box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
     .chat-msg.user { align-self: flex-end; background: var(--primary); color: #fff; }
+    .chat-msg.warning { align-self: flex-start; background: #fffbeb; border: 1px solid var(--warning); color: #92400e; box-shadow: 0 1px 2px rgba(245,158,11,0.12); }
     .chat-msg h2 { margin: 0.8rem 0 0.35rem 0; font-size: 1.15rem; color: var(--text-main); font-weight: 800; border-bottom: 1px solid var(--border); padding-bottom: 0.25rem; }
     .chat-msg h3 { margin: 0.75rem 0 0.3rem 0; font-size: 1.05rem; color: var(--text-main); font-weight: 700; }
     .chat-msg h4 { margin: 0.65rem 0 0.25rem 0; font-size: 0.95rem; color: var(--primary); font-weight: 700; }
@@ -97,10 +123,24 @@
       <span>Tafawoq</span>
       <span class="ar">(تفوّق)</span>
     </div>
-    <button class="btn-new-chat" id="btnNewChat">🔄 New Conversation</button>
+    <div class="header-actions">
+      <button class="btn-new-chat" id="btnToggleHistory" type="button">💬 History</button>
+      <button class="btn-new-chat" id="btnNewChat" type="button">🔄 New Conversation</button>
+    </div>
   </header>
 
-  <main>
+  <main id="mainLayout">
+    <!-- Far Left: Persistent Chat History Sidebar -->
+    <aside class="card history-sidebar" id="historySidebar" aria-label="Chat History">
+      <div class="history-header">
+        <div class="history-header-title">🕘 Chat History</div>
+        <button class="btn-sidebar-new" id="btnSidebarNewChat" type="button">+ New Chat</button>
+      </div>
+      <div class="history-list" id="historyList">
+        <div class="history-empty">No saved conversations yet.</div>
+      </div>
+    </aside>
+
     <!-- Left: Student Profile -->
     <section class="card">
       <div class="card-title">📋 Student Engagement Profile</div>
@@ -255,6 +295,13 @@
         "Explain my prediction in simpler terms."
       ];
 
+      function generateThreadId() {
+        return (window.crypto && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : "thread-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+      }
+
+      let currentThreadId = generateThreadId();
       let currentPred = null;
       let currentAdvice = "";
       let isAsking = false;
@@ -294,6 +341,178 @@
           ParentschoolSatisfaction: document.getElementById("ParentschoolSatisfaction").value,
           Relation: document.getElementById("Relation").value,
         };
+      }
+
+      function applyStudentDataToForm(studentData) {
+        if (!studentData || typeof studentData !== "object") return;
+        for (const [k, v] of Object.entries(studentData)) {
+          const el = document.getElementById(k);
+          if (el && v !== undefined && v !== null) {
+            el.value = v;
+          }
+          const valEl = document.getElementById("v_" + k);
+          if (valEl && v !== undefined && v !== null) {
+            valEl.textContent = v;
+          }
+        }
+      }
+
+      function formatShortTimestamp(isoStr) {
+        if (!isoStr) return "";
+        try {
+          const d = new Date(isoStr);
+          if (isNaN(d.getTime())) return "";
+          return d.toLocaleDateString(undefined, { month: "short", day: "numeric" }) +
+            " " + d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+        } catch (_) {
+          return "";
+        }
+      }
+
+      async function loadSessions() {
+        const listEl = document.getElementById("historyList");
+        if (!listEl) return;
+        try {
+          const res = await fetch("/api/sessions");
+          if (!res.ok) return;
+          const data = await res.json();
+          const sessions = data.sessions || [];
+          renderSessionsList(sessions);
+        } catch (_) {}
+      }
+
+      function renderSessionsList(sessions) {
+        const listEl = document.getElementById("historyList");
+        if (!listEl) return;
+        listEl.innerHTML = "";
+
+        if (!sessions.length) {
+          listEl.innerHTML = '<div class="history-empty">No saved conversations yet.</div>';
+          return;
+        }
+
+        sessions.forEach(s => {
+          const card = document.createElement("div");
+          card.className = "history-item" + (s.thread_id === currentThreadId ? " active" : "");
+          card.dataset.threadId = s.thread_id;
+
+          const top = document.createElement("div");
+          top.className = "history-item-top";
+
+          const title = document.createElement("div");
+          title.className = "history-item-title";
+          title.textContent = s.title || "Conversation";
+          title.title = s.title || "Conversation";
+          top.appendChild(title);
+
+          if (s.predicted_class) {
+            const pill = document.createElement("span");
+            const clsLower = String(s.predicted_class).toLowerCase();
+            pill.className = "tier-pill tier-" + clsLower;
+            pill.textContent = s.predicted_class;
+            pill.title = (s.predicted_label || s.predicted_class) + " Tier";
+            top.appendChild(pill);
+          }
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "history-delete-btn";
+          delBtn.textContent = "✕";
+          delBtn.title = "Delete conversation";
+          delBtn.addEventListener("click", async (e) => {
+            e.stopPropagation();
+            await deleteSessionById(s.thread_id);
+          });
+          top.appendChild(delBtn);
+
+          const meta = document.createElement("div");
+          meta.className = "history-item-meta";
+          const count = s.message_count || 0;
+          const msgLabel = count === 1 ? "1 msg" : `${count} msgs`;
+          meta.innerHTML = `<span>${formatShortTimestamp(s.updated_at)}</span><span>${msgLabel}</span>`;
+
+          card.appendChild(top);
+          card.appendChild(meta);
+          card.addEventListener("click", () => openSession(s.thread_id));
+          listEl.appendChild(card);
+        });
+      }
+
+      function highlightActiveSession() {
+        document.querySelectorAll(".history-item").forEach(el => {
+          el.classList.toggle("active", el.dataset.threadId === currentThreadId);
+        });
+      }
+
+      async function openSession(threadId) {
+        try {
+          const res = await fetch(`/api/sessions/${encodeURIComponent(threadId)}`);
+          if (!res.ok) return;
+          const session = await res.json();
+
+          currentThreadId = session.thread_id;
+          chatHistoryLog.length = 0;
+
+          const box = document.getElementById("chatHistory");
+          box.innerHTML = "";
+          const msgs = session.messages || [];
+          let latestAi = "";
+          if (!msgs.length) {
+            box.innerHTML = `
+              <div class="chat-msg ai">
+                Hello! I'm <strong>Tafawoq</strong>, your AI Academic Advisor. Continue your conversation below!
+              </div>
+            `;
+          } else {
+            msgs.forEach(m => {
+              const role = m.role === "user" ? "user" : "ai";
+              appendMsg(role, m.content || "");
+              chatHistoryLog.push({ role, content: m.content || "" });
+              if (role === "ai") latestAi = m.content || "";
+            });
+          }
+
+          if (session.student_data) {
+            applyStudentDataToForm(session.student_data);
+          }
+          if (session.prediction) {
+            currentPred = session.prediction;
+            renderPrediction(session.prediction);
+          } else {
+            currentPred = null;
+          }
+          currentAdvice = latestAi;
+          highlightActiveSession();
+        } catch (err) {
+          appendMsg("ai", "Unable to restore conversation: " + err.message);
+        }
+      }
+
+      async function deleteSessionById(threadId) {
+        try {
+          const res = await fetch(`/api/sessions/${encodeURIComponent(threadId)}`, {
+            method: "DELETE"
+          });
+          if (res.ok) {
+            if (threadId === currentThreadId) {
+              startNewConversation();
+            }
+            await loadSessions();
+          }
+        } catch (_) {}
+      }
+
+      function startNewConversation() {
+        currentThreadId = generateThreadId();
+        currentPred = null;
+        currentAdvice = "";
+        chatHistoryLog.length = 0;
+        document.getElementById("chatHistory").innerHTML = `
+          <div class="chat-msg ai">
+            New conversation started! Hello! I'm <strong>Tafawoq</strong>, your AI Academic Advisor. Click <strong>Run ML Prediction</strong> to evaluate your profile, or ask any question or select from the suggested questions below!
+          </div>
+        `;
+        highlightActiveSession();
       }
 
       function extractCleanText(raw) {
@@ -526,6 +745,17 @@
       }
 
       loadSuggestedQuestions();
+      loadSessions();
+
+      function buildQuotaWarningMessage(data, hasPrediction) {
+        const retryNote = data.retry_after
+          ? `\n\nPlease try again in approximately **${data.retry_after} seconds**, or configure a backup key via \`GOOGLE_API_KEY_FALLBACK\` in \`.env\`.`
+          : `\n\nPlease wait a moment and try again, or configure a backup key via \`GOOGLE_API_KEY_FALLBACK\` in \`.env\`.`;
+        const predNote = hasPrediction
+          ? `\n\n✅ Your **${data.prediction.predicted_label} Academic Tier** (${(data.prediction.confidence * 100).toFixed(1)}% confidence) was still computed by our local ML model and updated in the diagnostic panel above.`
+          : "";
+        return `⏳ **Gemini API Quota Temporarily Exhausted**\n\nThe Gemini AI narrative advisor has temporarily reached its API rate limit or quota.${predNote}${retryNote}`;
+      }
 
       // Form submission: Run LangGraph Workflow (ML Prediction + Detailed Gemini Analysis)
       document.getElementById("studentForm").addEventListener("submit", async (e) => {
@@ -535,18 +765,31 @@
         btn.textContent = "Running Workflow...";
 
         try {
+          const payload = { ...getFormData(), thread_id: currentThreadId };
           const res = await fetch("/api/workflow/run", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(getFormData())
+            body: JSON.stringify(payload)
           });
           const data = await res.json();
-          if (data.success && data.prediction) {
+          if (data.thread_id) {
+            currentThreadId = data.thread_id;
+          }
+          if (data.error_code === "QUOTA_EXCEEDED") {
+            const hasPred = Boolean(data.prediction);
+            if (hasPred) {
+              currentPred = data.prediction;
+              currentAdvice = "";
+              renderPrediction(data.prediction);
+            }
+            appendMsg("warning", buildQuotaWarningMessage(data, hasPred));
+          } else if (data.success && data.prediction) {
             currentPred = data.prediction;
             currentAdvice = data.advice || "";
             renderPrediction(data.prediction);
             appendMsg("ai", `I have completed the diagnostic evaluation using our trained ML model!\n\n**ML Diagnostic Result:** **${data.prediction.predicted_label} Academic Tier** (${(data.prediction.confidence * 100).toFixed(1)}% confidence).\n\n${currentAdvice}`);
             chatHistoryLog.push({ role: "ai", content: currentAdvice });
+            loadSessions();
           } else if (!data.success) {
             appendMsg("ai", `⚠️ **Agent Error:** ${data.error || "Unable to execute evaluation."}`);
           }
@@ -585,6 +828,7 @@
         const q = (questionText || "").trim();
         if (!q || isAsking) return;
 
+        const priorHistory = [...chatHistoryLog];
         appendMsg("user", q);
         chatHistoryLog.push({ role: "user", content: q });
         setChatLoading(true);
@@ -599,18 +843,25 @@
               confidence: currentPred ? currentPred.confidence : 0.82,
               previous_advice: currentAdvice,
               question: q,
-              history: chatHistoryLog
+              history: priorHistory,
+              thread_id: currentThreadId
             })
           });
           const data = await res.json();
+          if (data.thread_id) {
+            currentThreadId = data.thread_id;
+          }
           if (data.success && data.prediction) {
             currentPred = data.prediction;
             renderPrediction(data.prediction);
           }
-          if (data.success) {
+          if (data.error_code === "QUOTA_EXCEEDED") {
+            appendMsg("warning", buildQuotaWarningMessage(data, false));
+          } else if (data.success) {
             const ans = data.answer || "I received your question.";
             appendMsg("ai", ans);
             chatHistoryLog.push({ role: "ai", content: ans });
+            loadSessions();
           } else {
             appendMsg("ai", `⚠️ **Agent Error:** ${data.error || "Unable to reach Gemini Agent."}`);
           }
@@ -632,14 +883,15 @@
         askAdvisor(q);
       });
 
-      // New Conversation
-      document.getElementById("btnNewChat").addEventListener("click", () => {
-        chatHistoryLog.length = 0;
-        document.getElementById("chatHistory").innerHTML = `
-          <div class="chat-msg ai">
-            New conversation started! Hello! I'm <strong>Tafawoq</strong>, your AI Academic Advisor. Click <strong>Run ML Prediction</strong> to evaluate your profile, or ask any question or select from the suggested questions below!
-          </div>
-        `;
+      // New Conversation (Header + Sidebar)
+      document.getElementById("btnNewChat").addEventListener("click", startNewConversation);
+      document.getElementById("btnSidebarNewChat").addEventListener("click", startNewConversation);
+
+      // Toggle Chat History Sidebar
+      document.getElementById("btnToggleHistory").addEventListener("click", () => {
+        const layout = document.getElementById("mainLayout");
+        const collapsed = layout.classList.toggle("history-collapsed");
+        document.getElementById("btnToggleHistory").classList.toggle("active", !collapsed);
       });
     });
   </script>
