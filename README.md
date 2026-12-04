@@ -47,7 +47,7 @@ Student → Gemini Agent (Reasoning + MemorySaver[thread_id]) ──[Decides Too
 ## 3. Project Structure
 
 ```text
-Tafawoq_Submission/
+Tafawoq/
 ├── data/
 │   └── xAPI-Edu-Data.csv                    # Student academic engagement dataset
 ├── notebooks/
